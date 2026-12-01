@@ -20,16 +20,8 @@
 </head>
 <body>
 
-<div id="header">
-    <h1>RATELProf Visualization</h1>
-    <div>
-        <a class="active" href="index.html">Summary</a>
-        <a href="timeline.html">Timeline</a>
-        <a href="breakdown.html">Breakdown</a>
-        <a href="csv.html?type=statistics">Statistics</a>
-        <a href="csv.html?type=analyze">Analyze</a>
-    </div>
-</div>
+<div id="header"></div>
+<script src="global/js/header.js"></script>
 
 
 <div id="grid-container">
@@ -65,6 +57,7 @@ function fillGPUTable(tableId, data, machine) {
 
     // Populate GPU select options
     const select = document.getElementById('gpu-select');
+    select.innerHTML = ""; // Clear existing options
     Object.keys(data[machine]).forEach(id => {
         const option = document.createElement('option');
         option.textContent = `GPU ${id}`;

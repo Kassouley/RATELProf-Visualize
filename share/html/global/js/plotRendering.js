@@ -85,7 +85,7 @@ Chart.register({
 });
 
 /* ============================= */
-/* ======= HISTOGRAM ============ */
+/* ======= HISTOGRAM =========== */
 /* ============================= */
 function renderHistogram(container, data) {
     const canvas = document.createElement("canvas");
@@ -315,9 +315,6 @@ function createHeatmapLegend(gradientColors) {
       if (i === 5) x = w - fontSize * 1.5;
       ctx.fillText(`${percent}%`, x, h/2 - fontSize/2 + 1);
   }
-}
-function createContainerHelp(container) {
-
 }
 
 
