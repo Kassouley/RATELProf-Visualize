@@ -106,6 +106,7 @@ function buildMetricUI() {
     monitoringMetrics.forEach((metric, index) => {
         const card = document.createElement("div");
         card.className = "statistics-card";
+        card.id = `metric${index}Card`;
         card.innerHTML = `
             <div class="statistics-title">
                 <span>${escapeHtml(metric.name)}</span>
@@ -128,6 +129,7 @@ function buildMetricUI() {
 
         const plot = document.createElement("div");
         plot.className = "plot-card";
+        plot.id = `metric${index}Plot`;
         plot.innerHTML = `
             <div class="plot-header">
                 <h4>${escapeHtml(metric.name)}</h4>
@@ -199,6 +201,15 @@ function updateDashboard() {
     monitoringMetrics.forEach((metric, index) => {
         const values = records.map(record => getMetricValue(record, metric));
         const stats = getStatistics(values);
+        const hasData = stats !== null;
+        document.getElementById(`metric${index}Card`).hidden = !hasData;
+        document.getElementById(`metric${index}Plot`).hidden = !hasData;
+        if (!hasData) {
+            charts[index]?.destroy();
+            delete charts[index];
+            return;
+        }
+
         const fields = ["Avg", "Min", "Max", "Std"];
         const numbers = stats
             ? [stats.average, stats.minimum, stats.maximum, stats.deviation]
@@ -279,7 +290,11 @@ function updateChart(index, metric, records) {
         );
     });
 
-    const datasets = [...groups].map(([label, values], datasetIndex) => ({
+    const datasets = [...groups]
+        .filter(([, values]) =>
+            [...values.values()].some(value => Number.isFinite(value) && value >= 0)
+        )
+        .map(([label, values], datasetIndex) => ({
         label,
         data: timestamps.map(timestamp => values.get(timestamp) ?? null),
         borderColor: chartColors[datasetIndex % chartColors.length],
@@ -288,7 +303,7 @@ function updateChart(index, metric, records) {
         pointRadius: 0,
         tension: 0.2,
         spanGaps: true
-    }));
+        }));
     const data = { labels: timestamps.map(seconds => `${seconds.toFixed(1)} s`), datasets };
 
     charts[index] = new Chart(document.getElementById(`metric${index}Chart`), {
