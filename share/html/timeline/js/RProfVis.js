@@ -43,6 +43,9 @@ class RProfVis {
     }
 
     onEventSelect(event, click = null) {
+        if (!event.metadata) {
+            event.metadata = this.decodeEventMetadata(event.metadata_str, event.domain_mode);
+        }
         const callchainEvents = this.searchCallchainEvent(event);
         let correlated_events;
         if (click && click.srcEvent.ctrlKey) {

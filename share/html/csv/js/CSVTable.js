@@ -11,7 +11,8 @@ class CSVTable {
         currentPage = 1,
         hiddenColumns = new Array(data[0].length + 1).fill(false), // +1 for "All" toggle
         sortState = {col: null, dir: 1},
-        onConfigChange
+        onConfigChange,
+        renderOnSearch = false
     } = {}) {
         this.container = document.getElementById(containerId);
         this.container.innerHTML = '';
@@ -36,7 +37,8 @@ class CSVTable {
 
         this.header = data[0];
         this.data = data.slice(1);
-        this.dataRendered = this.data;
+        this.dataRendered = renderOnSearch ? [] : this.data;
+        this.renderOnSearch = renderOnSearch;
 
         this.createTable();
     }
@@ -56,7 +58,7 @@ class CSVTable {
         this.setPage(1);
 
         if (!searchTerm || !searchTerm.trim()) {
-            this.dataRendered = this.data;
+            this.dataRendered = this.renderOnSearch ? [] : this.data;
             return;
         }
 

@@ -86,6 +86,7 @@
         <button onclick="changeTab(this, 'settings')">⚙</button>
         <button onclick="changeTab(this, 'eventTab')" class="active">Event</button>
         <button onclick="changeTab(this, 'statsTab')">Statistics</button>
+        <button onclick="changeTab(this, 'tracesTab')">Traces</button>
         <button onclick="changeTab(this, 'callchainTab')">Callchain</button>
 
         <div id="fileSelector"></div>
@@ -98,8 +99,8 @@
       <div class="tab-content" id="eventTab">Click on an event to see more details.</div>
 
       <div class="tab-content" id="statsTab">
-        <input id="searchBar" placeholder="Search..." />
-        <div id="csv-table"> Select a range to view statistics.</div>
+        <input class="searchBar" id="searchBar" placeholder="Search..." />
+        <div class="csv-table" id="csv-table"> Select a range to view statistics.</div>
         <div class="csv-pagination" role="navigation">
             <div id="pageRowInfo"></div>
             <div id="pageSelection">
@@ -108,6 +109,21 @@
             <select id="pageSelect"></select>
             <span   id="pageInfo"></span>
             <button id="nextPage" class="light">▶</button>
+            </div>
+        </div>
+      </div>
+      
+      <div class="tab-content" id="tracesTab">
+        <input class="searchBar" id="searchBar-traces" placeholder="Search..." />
+        <div class="csv-table" id="csv-table-traces"> Select a range to view traces.</div>
+        <div class="csv-pagination" role="navigation">
+            <div id="pageRowInfo-traces"></div>
+            <div id="pageSelection-traces">
+            <button id="prevPage-traces" class="light">◀</button>
+            <label for="pageSelect-traces">Page</label>
+            <select id="pageSelect-traces"></select>
+            <span   id="pageInfo-traces"></span>
+            <button id="nextPage-traces" class="light">▶</button>
             </div>
         </div>
       </div>
@@ -245,6 +261,48 @@
               pageSelect: "pageSelect",
               pageInfo: "pageInfo",
               pageRowInfo : "pageRowInfo"
+          });
+
+          const traces = [];
+          const uargs = [];
+
+          for (const event of events) {
+              console.log(event);
+              traces.push([
+                  event.name,
+                  event.id,
+                  event.cid,
+                  formatTime(event.dur),
+                  formatTime(event.start),
+                  formatTime(event.stop),
+                  event.domain,
+                  event.unit
+              ]);
+              uargs[event.id] = event;
+          }
+
+          traces.sort((a, b) => b[3] - a[3]); // Sort by total duration descending
+          
+          traces.unshift(["Name", "ID", "CID", "Duration", "Start Time", "End Time", "Domain", "Unit"]);
+
+          new CSVTableWrapper(traces, {
+              rowPerPage: 10,
+              renderOnSearch: true,
+              onRowClickUargs: uargs,
+              onRowClick: (row, uargs) => {
+                changeTab(document.querySelector(".tabs button:nth-child(2)"), "eventTab");
+                timeline.selectEvent(uargs[row[1]]);
+              }
+          }, {
+              tableContainer: "csv-table-traces",
+              notationSelect: "notation",
+              timeunitSelect: "timeunit",
+              searchBar:  "searchBar-traces",
+              prevBtn: "prevPage-traces",
+              nextBtn: "nextPage-traces",
+              pageSelect: "pageSelect-traces",
+              pageInfo: "pageInfo-traces",
+              pageRowInfo : "pageRowInfo-traces"
           });
 
 

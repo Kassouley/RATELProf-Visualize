@@ -168,7 +168,7 @@
     color: #b5651d;
 }
 
-#statsTab {
+#statsTab, #tracesTab {
   display:flex;
   flex-direction:column;
 }

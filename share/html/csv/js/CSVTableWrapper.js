@@ -8,7 +8,8 @@ class CSVTableWrapper {
             currentPage,
             hiddenColumns,
             sortState,
-            onConfigChange
+            onConfigChange,
+            renderOnSearch = false
         } = {},
         containers = {}
     ) {
@@ -29,7 +30,8 @@ class CSVTableWrapper {
             defaultSizeunit: this.sizeunitSelect?.value,
             defaultNotation: this.notationSelect?.value,
             currentPage, hiddenColumns, sortState,
-            onRowClick, onRowClickUargs, onConfigChange
+            onRowClick, onRowClickUargs, onConfigChange, 
+            renderOnSearch
         });
 
         this.initColumnToggles();
