@@ -336,7 +336,9 @@ class TimelineGL {
     onDragStart(info, event) {
         if (event.rightButton && info && info.coordinate) {
             this.rangeSelectionLayer = null;
-            const rangeStart = info.coordinate[0];
+            const rangeStart = info.viewport.id.includes("histogram")
+                ? this.scaleXFromHistogramToTimeline(info.coordinate[0])
+                : info.coordinate[0];
             this.rangeSelection = [ [rangeStart, rangeStart] ];
         }
     }
@@ -349,18 +351,37 @@ class TimelineGL {
 
     onDrag(info, event) {
         if (event.rightButton && info && info.coordinate) {
-            const rangeStop = info.coordinate[0];
+            const rangeStop = info.viewport.id.includes("histogram")
+                ? this.scaleXFromHistogramToTimeline(info.coordinate[0])
+                : info.coordinate[0];
             this.rangeSelection[0][1] = rangeStop;
+            const histogramRange = this.rangeSelection[0].map(
+                time => this.scaleXFromTimelineToHistogram(time)
+            );
 
-            this.rangeSelectionLayer = new deck.SolidPolygonLayer({
-                id: '__internal-range-selection',
-                data: this.rangeSelection,
-                getPolygon: e => this.getRangePolygon(e, 0, this.originalHeight),
-                getFillColor: [0, 0, 0, 40],
-                updateTriggers: {
-                    getPolygon: rangeStop
-                }
-            })
+            this.rangeSelectionLayer = [
+                new deck.SolidPolygonLayer({
+                    id: '__internal-range-selection',
+                    data: this.rangeSelection,
+                    getPolygon: e => this.getRangePolygon(e, 0, this.originalHeight),
+                    pickable: true,
+                    onClick: (info, event) => {
+                        // Focus on range selection when left clicked only
+                        if (event.leftButton) {
+                            this.gotoView(this.rangeSelection[0][0], this.rangeSelection[0][1]);
+                        }
+                    },
+                    getFillColor: [0, 0, 0, 40],
+                    updateTriggers: { getPolygon: rangeStop }
+                }),
+                new deck.SolidPolygonLayer({
+                    id: '__internal-range-selection-histogram',
+                    data: [histogramRange],
+                    getPolygon: e => this.getRangePolygon(e, 0, -this.groupLabelHeight),
+                    getFillColor: [0, 0, 0, 40],
+                    updateTriggers: { getPolygon: rangeStop }
+                })
+            ];
 
             this.drawTimeAxis();
             this.renderLayers();
@@ -435,6 +456,14 @@ class TimelineGL {
             layerFilter: ({layer, viewport}) => {
                 const lid  = layer.id;
                 const vid  = viewport.id;
+                if (lid === '__internal-range-selection-histogram' &&
+                    !vid.includes("histogram")) {
+                    return false;
+                }
+                if (lid === '__internal-range-selection' &&
+                    vid.includes("histogram")) {
+                    return false;
+                }
                 if (!ignoredLids.has(lid) &&
                     vid.includes("histogram") &&
                     !lid.includes("histogram")
@@ -694,6 +723,9 @@ class TimelineGL {
         const pad = (stop - start) * 0.1;
         start -= pad;
         stop += pad;
+        // Cap the range to the min/max time
+        start = Math.max(this.minTime, start);
+        stop = Math.min(this.maxTime, stop);
         const {center, zoom} = this.computeViewFromRange(start, stop);
         this.syncView(center, zoom);
     }
